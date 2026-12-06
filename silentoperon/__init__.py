@@ -13,7 +13,7 @@ pathogen.
     c.chimera(read)                   # 250 to 332 bases
     c.design("Trypanosoma")
 
-Request a key at https://bioxcompute.com/key
+Request a key at https://silentoperon.com/key
 """
 
 from .client import Client, SilentOperonError

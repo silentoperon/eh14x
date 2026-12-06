@@ -7,7 +7,7 @@ It scores how expected each base of a sequence is, tells a real read from a
 PCR artefact, places a sequence that no database has a name for, and designs
 detection probes against a pathogen.
 
-Access is by request: **[bioxcompute.com/request](https://bioxcompute.com/request)**
+Access is by request: **[silentoperon.com/request](https://silentoperon.com/request)**
 
 ---
 
@@ -15,7 +15,7 @@ Access is by request: **[bioxcompute.com/request](https://bioxcompute.com/reques
 
 ```bash
 pip install -e .
-export SILENT_OPERON_API_KEY=...        # request one at bioxcompute.com/key
+export SILENT_OPERON_API_KEY=...        # request one at silentoperon.com/key
 ```
 
 The client needs nothing beyond the standard library. `numpy` only if you run
@@ -217,10 +217,10 @@ ships.
 
 ## Links
 
-- [bioxcompute.com](https://bioxcompute.com), the model
-- [/docs](https://bioxcompute.com/docs), API reference with curl for every call
-- [/models](https://bioxcompute.com/models), every measurement, read from the reports at the moment you ask
-- [/news](https://bioxcompute.com/news), the larger steps
+- [silentoperon.com](https://silentoperon.com), the model
+- [/docs](https://silentoperon.com/docs), API reference with curl for every call
+- [/models](https://silentoperon.com/models), every measurement, read from the reports at the moment you ask
+- [/news](https://silentoperon.com/news), the larger steps
 - [probes/](probes/), the designed probes, in this repository
 
 ## Citation
@@ -231,7 +231,7 @@ ships.
   organization = {Silent Operon},
   author = {Snooij, Niels Karel},
   year   = {2026},
-  url    = {https://bioxcompute.com}
+  url    = {https://silentoperon.com}
 }
 ```
 

@@ -14,7 +14,11 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-BASE = os.environ.get("BIOX_API_BASE", "https://bioxcompute.com")
+# SILENT_OPERON_API_BASE is the name. BIOX_API_BASE still works: it is already
+# set in the environment of anyone who installed the client before the rename.
+BASE = (os.environ.get("SILENT_OPERON_API_BASE")
+        or os.environ.get("BIOX_API_BASE")
+        or "https://silentoperon.com")
 AGENT = "silentoperon-python/0.1.0"
 
 
@@ -34,7 +38,7 @@ class Client:
         self.api_key = api_key or os.environ.get("SILENT_OPERON_API_KEY")
         if not self.api_key:
             raise SilentOperonError(
-                "No API key. Request one at https://bioxcompute.com/key and set it:\n"
+                "No API key. Request one at https://silentoperon.com/key and set it:\n"
                 "    export SILENT_OPERON_API_KEY=...")
         self.base = base.rstrip("/")
         self.timeout = timeout
