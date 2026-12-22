@@ -33,11 +33,17 @@ c = Client()
 r = c.score("ATGCTTGTCTCAAAGATTAAGCCATGCATGTCTCAGTATAAGCTTTTACATGGCGAAACT")
 print(r["perplexity"], r["conservation"][:10])
 
-# Real organism, or two things the PCR welded together? The head was trained
-# on 250 to 332 bases and refuses a read outside that range. Every answer
-# carries its own AUC, its floor, and the comparison against UCHIME.
+# Real organism, or two things the PCR welded together? There are two heads,
+# one for reads of 250 to 332 bases and one for 350 to 500, and a read outside
+# both is refused. Every answer carries its own AUC, its floor, and the
+# comparison against UCHIME.
 q = c.chimera(read)                     # one 18S read, 250 to 332 bases
 print(q["results"][0]["call"], q["versus_uchime"])
+
+# Known taxon or new one? High reads like the taxa in the reference, low does
+# not. The neighbours are the nearest reference groups, by name.
+p = c.place(read)                       # at least 100 bases, 512 are read
+print(p["placement_blend"], p["neighbours"][0]["name"])
 
 # Write a detection probe. What comes back is a candidate, not an assay.
 print(c.design("Trypanosoma"))
@@ -53,6 +59,17 @@ reachable and behaving is in [`test/`](test/):
 
 ```bash
 python test/test_eh14x.py
+```
+
+The client is held against the API's own description of itself. The service
+publishes an OpenAPI document at
+[/v1/openapi.json](https://silentoperon.com/v1/openapi.json), a copy of it is
+stored in this repository, and a second set of tests fails when the client
+misses a route, sends a field a route does not read, or cannot send one it
+does. They need no key and no network:
+
+```bash
+python -m unittest discover -s test -p "test_client*.py"
 ```
 
 ## What it does
@@ -74,6 +91,22 @@ means that baseline was too easy and the honest comparison is the one above.
 is in it. Below five hundred metres, most of what comes back matches nothing
 that has been described. The model does not look a sequence up, it scores
 it, so an unnamed read still comes back placed next to its nearest relatives.
+
+**Says whether a sequence is near anything at all.** Naming the nearest group
+is one question; whether the sequence belongs near any group is another, and it
+has its own call, `place`. On 40 taxa held out of the reference it separates
+known from new at 0.8902 AUC with SINTAX blended in at half weight, 0.8635 for
+EH14 X alone and 0.8598 for SINTAX alone, per taxon. The gain of the blend is
+0.0267 with interval 0.0035 to 0.0491, which is wide, and part of it is
+reference coverage: EH14 X reads 20,000 reference rows and SINTAX the 19,741
+that carry a name. The answer gives no threshold, because a cut set for 1%
+false positives realised between 0.3% and 3.9% across reference sets.
+
+One placement takes about four seconds. `place_many` takes 20 sequences in a
+call, and `place_job` queues a run of up to 500, as a list or as the text of a
+FASTA file; `wait` returns its answers.
+[`examples/05_place_a_run.py`](examples/05_place_a_run.py) does that for a file
+of any size.
 
 **Writes probes that do not exist yet.** A search can only return sequences that
 are already in the data. The model writes one instead: it puts the difference
@@ -229,7 +262,7 @@ ships.
 @software{eh14x,
   title  = {EH14 X: a sequence model for the named and the unnamed},
   organization = {Silent Operon},
-  author = {Snooij, Niels Karel},
+  author = {Snooij, Niels},
   year   = {2026},
   url    = {https://silentoperon.com}
 }

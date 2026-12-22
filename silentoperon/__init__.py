@@ -11,6 +11,8 @@ pathogen.
     c = Client()                      # reads SILENT_OPERON_API_KEY from the environment
     c.score("ATGCTTGTCTCAAAGATTAAGCC")
     c.chimera(read)                   # 250 to 332 bases
+    c.place(read)                     # known taxon or new one
+    c.place_job(fasta=open("run.fasta").read())   # a whole run, queued
     c.design("Trypanosoma")
 
 Request a key at https://silentoperon.com/key
@@ -19,4 +21,4 @@ Request a key at https://silentoperon.com/key
 from .client import Client, SilentOperonError
 
 __all__ = ["Client", "SilentOperonError"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"

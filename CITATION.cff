@@ -4,7 +4,7 @@ message: "If you use this model or these probes, please cite it and quote the re
 type: software
 authors:
   - family-names: "Snooij"
-    given-names: "Niels Karel"
+    given-names: "Niels"
     orcid: "https://orcid.org/0009-0001-3411-1062"
     affiliation: "Silent Operon"
 url: "https://silentoperon.com"

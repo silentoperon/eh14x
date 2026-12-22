@@ -78,6 +78,33 @@ def test_chimera(c: Client) -> bool:
                         f"auc {r.get('auc_held_out_groups')}")
 
 
+def test_place(c: Client) -> bool:
+    """Known or new: a score between 0 and 1, and neighbours with a name.
+
+    A reference read placed against the reference should not come back as
+    new, and the answer has to say which arms produced it.
+    """
+    r = c.place(ECHT, top=3)
+    near = r.get("neighbours") or []
+    ok = (0.0 <= r.get("placement_blend", -1) <= 1.0 and len(near) >= 1
+          and "name" in near[0] and "language" in (r.get("arms") or [])
+          and "no_point_promise" in r)
+    return geslaagd("a sequence is placed, with named neighbours and its arms",
+                    ok, f"{r.get('placement_blend')}  "
+                        f"{near[0].get('name') if near else '-'}")
+
+
+def test_place_many_keeps_order_and_isolates_a_bad_one(c: Client) -> bool:
+    r = c.place_many([ECHT, "ACGT", ECHT], top=1)
+    rows = r.get("sequences") or []
+    ok = ([x.get("index") for x in rows] == [0, 1, 2]
+          and "error" in rows[1] and "error" not in rows[0]
+          and rows[0].get("placement_blend") == rows[2].get("placement_blend")
+          and "artifact" in (r.get("shared") or {}))
+    return geslaagd("a list is placed in order, the same read scores the same",
+                    ok, f"{r.get('placed')} placed, {r.get('failed')} failed")
+
+
 def test_withdrawn_route_stays_withdrawn(c: Client) -> bool:
     """The variant route was withdrawn on 26 September 2026.
 
@@ -124,7 +151,9 @@ if __name__ == "__main__":
         raise SystemExit(f"{exc}")
 
     tests = [test_reachable, test_real_beats_shuffled, test_conservation_shape,
-             test_chimera, test_withdrawn_route_stays_withdrawn,
+             test_chimera, test_place,
+             test_place_many_keeps_order_and_isolates_a_bad_one,
+             test_withdrawn_route_stays_withdrawn,
              test_design, test_design_refuses]
     uit = []
     for t in tests:

@@ -11,6 +11,7 @@ import json
 import os
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Any
 
@@ -19,7 +20,7 @@ from typing import Any
 BASE = (os.environ.get("SILENT_OPERON_API_BASE")
         or os.environ.get("BIOX_API_BASE")
         or "https://silentoperon.com")
-AGENT = "silentoperon-python/0.1.0"
+AGENT = "silentoperon-python/0.2.0"
 
 
 class SilentOperonError(RuntimeError):
@@ -46,42 +47,153 @@ class Client:
 
     # -- the calls ---------------------------------------------------------
 
+    def routes(self) -> dict[str, Any]:
+        """Every route the service answers, and which of them need a key."""
+        return self._get("/v1/")
+
+    def openapi(self) -> dict[str, Any]:
+        """The API as an OpenAPI 3.1 document, as the service states it now."""
+        return self._get("/v1/openapi.json")
+
+    def ready(self) -> dict[str, Any]:
+        """Whether the service answers."""
+        return self._get("/v1/health/ready")
+
     def models(self) -> dict[str, Any]:
         """What the model can do, and which release you are talking to."""
         return self._get("/v1/models")
 
     def score(self, sequence: str, place: bool = True,
-              per_base: bool = True) -> dict[str, Any]:
+              per_base: bool = True,
+              reading_frames: bool = False) -> dict[str, Any]:
         """How expected is every base of a marker-gene sequence?
 
         The `conservation` field is the one to reach for: one number per base,
         high where the position is hard to vary. Those are the stretches that
         stayed the same across species, which is where a primer binds.
         """
+        body: dict[str, Any] = {"sequence": sequence, "place": place,
+                                "per_base": per_base}
+        if reading_frames:
+            body["reading_frames"] = True
+        return self._post("/v1/sequence/score", body)
+
+    def score_many(self, sequences: list[str], place: bool = True,
+                   per_base: bool = False) -> dict[str, Any]:
+        """Up to 200 sequences in one call."""
         return self._post("/v1/sequence/score",
-                          {"sequence": sequence, "place": place,
+                          {"sequences": list(sequences), "place": place,
                            "per_base": per_base})
 
-    def score_many(self, sequences: list[str]) -> dict[str, Any]:
-        """Up to 200 sequences in one call."""
-        return self._post("/v1/sequence/score", {"sequences": list(sequences)})
+    def place(self, sequence: str, top: int = 5) -> dict[str, Any]:
+        """Does this sequence sit near anything in the reference?
+
+        `placement_blend` runs from 0 to 1: high reads like the taxa in the
+        reference, low does not. `neighbours` are the nearest reference groups
+        with a name and a cosine. The answer carries no threshold, and says
+        why: a cut on this score has a band and not a point.
+
+        At least 100 bases; the first 512 are read. This is a different
+        question from the `placement` field of `score`, which names the class
+        a sequence sits nearest to whether or not it sits near anything.
+        """
+        return self._post("/v1/sequence/place",
+                          {"sequence": sequence, "top": int(top)})
+
+    def place_many(self, sequences: list[str], top: int = 5) -> dict[str, Any]:
+        """Up to 20 sequences in one call, each placed as it would be alone.
+
+        Answers come back under `sequences` in the order given. One that
+        cannot be placed carries an `error` in its own position. The fields
+        that describe the reference and not the sequence are under `shared`.
+        A placement takes about four seconds, so a full list takes over a
+        minute; for more than a few lists, use `place_job`.
+        """
+        return self._post("/v1/sequence/place",
+                          {"sequences": list(sequences), "top": int(top)})
+
+    def place_job(self, sequences: list[str] | None = None,
+                  fasta: str | None = None, top: int = 5) -> dict[str, Any]:
+        """Queue a whole run, up to 500 sequences, and get a job id back.
+
+        Give `sequences`, or `fasta` as the text of a FASTA file; from a file
+        the first word of each header comes back as `id` on its row. A job
+        costs one call for every 20 sequences, one job runs at a time for a
+        key, and the service holds jobs in memory: a restart forgets them.
+        Follow it with `job` or `wait`.
+        """
+        if (sequences is None) == (fasta is None):
+            raise ValueError("give either `sequences` or `fasta`")
+        body: dict[str, Any] = {"top": int(top)}
+        if sequences is not None:
+            body["sequences"] = list(sequences)
+        else:
+            body["fasta"] = fasta
+        return self._post("/v1/sequence/place/jobs", body)
+
+    def job(self, job_id: str) -> dict[str, Any]:
+        """How far a placement job is, and its answers once it is done.
+
+        Free: asking does not count against the key. Needs the key the job
+        was sent with.
+        """
+        return self._get("/v1/sequence/place/jobs/"
+                         + urllib.parse.quote(str(job_id), safe=""))
+
+    def wait(self, job_id: str, poll: float = 10.0,
+             timeout: float | None = None, progress=None) -> dict[str, Any]:
+        """Ask until the job is done or failed, and return its last state.
+
+        `progress`, if given, is called with each state. A job that failed
+        still carries the rows placed before it stopped, so it is returned
+        and not raised; look at `status`.
+        """
+        begin = time.time()
+        while True:
+            state = self.job(job_id)
+            if progress is not None:
+                progress(state)
+            if state.get("status") in ("done", "failed"):
+                return state
+            if timeout is not None and time.time() - begin > timeout:
+                raise SilentOperonError(
+                    f"job {job_id} was still {state.get('status')} after "
+                    f"{timeout:.0f} s, at {state.get('done')} of "
+                    f"{state.get('count')}")
+            time.sleep(poll)
 
     def chimera(self, sequence: str | None = None,
-                sequences: list[str] | None = None) -> dict[str, Any]:
+                sequences: list[str] | None = None,
+                threshold: float | None = None) -> dict[str, Any]:
         """Is this barcode read a real organism, or a PCR artefact?
 
         Give one `sequence` or up to 200 `sequences`. Every answer carries the
         AUC on held-out taxa, the floor, and the comparison against UCHIME, so
         the number travels with the call instead of living in a README.
 
-        The head was trained on 250 to 332 bases. A read outside that range
-        comes back refused rather than scored.
+        The heads were trained on reads of 250 to 332 and of 350 to 500
+        bases. A read outside those ranges comes back refused rather than
+        scored. `threshold` moves the score at which a read is called a
+        chimera; the service uses 0.5 when it is left out.
         """
         if (sequence is None) == (sequences is None):
             raise ValueError("give either `sequence` or `sequences`")
-        body = {"sequence": sequence} if sequence is not None \
+        body: dict[str, Any] = {"sequence": sequence} if sequence is not None \
             else {"sequences": list(sequences or [])}
+        if threshold is not None:
+            body["threshold"] = float(threshold)
         return self._post("/v1/sequence/chimera", body)
+
+    def forward(self, sequence: str,
+                output_layers: list[str] | None = None) -> dict[str, Any]:
+        """Per-base tensors as a base64 NPZ: probs, entropy, conservation.
+
+        It does not return embeddings.
+        """
+        body: dict[str, Any] = {"sequence": sequence}
+        if output_layers is not None:
+            body["output_layers"] = list(output_layers)
+        return self._post("/v1/sequence/forward", body)
 
     def generate(self, sequence: str = "", num_tokens: int = 200,
                  temperature: float = 0.9, top_k: int = 4,
