@@ -112,9 +112,15 @@ of any size.
 route compares, as a list of 1,152 numbers of unit length for the model served
 today, and `embed_many` does 50 sequences in a call. There are two spaces:
 the model's own, and the one after the contrastive head, in which the
-placement route ranks its neighbours by cosine. The figures in this README
-belong to the routes that use the vector. What a nearest-neighbour search or
-a classifier of your own gets out of it is yours to measure.
+placement route ranks its neighbours by cosine.
+
+Measured against counting, the model's own vector is a tie. On telling a
+known taxon from a new one by nearest reference, with both vectors through a
+trained read-out of the same width, it scores 0.8700 against 0.8678 for a
+count of six-letter words on 16S and 0.9536 against 0.9533 on CO1, and both
+paired intervals run through zero. It matches the count and does not beat it.
+`embed(read, space="kmer6")` returns that count, 4,096 frequencies and no
+model, so the two can be put side by side on your own data.
 
 **Counts the queries a benchmark already holds among its references.** A
 benchmark that asks which reference a query is nearest to measures

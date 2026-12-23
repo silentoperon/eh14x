@@ -85,7 +85,7 @@ CALLS = {
         lambda c: c.design("Trypanosoma"), lambda c: c.targets()],
     ("POST", "/v1/sequence/embed"): [
         lambda c: c.embed(SEQ, space="head"),
-        lambda c: c.embed_many([SEQ, SEQ])],
+        lambda c: c.embed_many([SEQ, SEQ], space="kmer6")],
     ("POST", "/v1/benchmark/leakage"): [
         lambda c: c.leakage(">r\n" + SEQ, ">q\n" + SEQ),
         lambda c: c.leakage(">r\n" + SEQ, ">q\n" + SEQ, labels={"q": 1},

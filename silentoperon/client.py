@@ -20,7 +20,7 @@ from typing import Any
 BASE = (os.environ.get("SILENT_OPERON_API_BASE")
         or os.environ.get("BIOX_API_BASE")
         or "https://silentoperon.com")
-AGENT = "silentoperon-python/0.4.0"
+AGENT = "silentoperon-python/0.5.0"
 
 
 class SilentOperonError(RuntimeError):
@@ -202,6 +202,12 @@ class Client:
         `space` is `trunk` for the model's own vector or `head` for that
         vector through the contrastive head, which is the space the
         placement route compares in. The first 512 bases are read.
+
+        `space="kmer6"` involves no model: it returns the frequency of each
+        of the 4,096 six-letter words. It is there because the trunk vector
+        was measured against that count and ties it, on 16S and on CO1, so
+        the count is the bar for anything built on the vector. Every `trunk`
+        and `kmer6` answer carries that comparison under `against_counting`.
 
         The numbers are float32 written with nine significant digits:
         `numpy.asarray(answer["embedding"], dtype="float32")` gives back

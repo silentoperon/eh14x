@@ -1,6 +1,6 @@
 [project]
 name = "silentoperon"
-version = "0.4.0"
+version = "0.5.0"
 description = "Client for the EH14 X API: read, score, place and design biological sequence"
 readme = "README.md"
 requires-python = ">=3.10"

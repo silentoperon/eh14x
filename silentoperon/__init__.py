@@ -23,4 +23,4 @@ Request a key at https://silentoperon.com/key
 from .client import Client, SilentOperonError
 
 __all__ = ["Client", "SilentOperonError"]
-__version__ = "0.4.0"
+__version__ = "0.5.0"

@@ -387,10 +387,11 @@
          },
          "space": {
           "default": "trunk",
-          "description": "`trunk`: the model's own vector. `head`: that vector through the contrastive head, the space the placement route compares in.",
+          "description": "`trunk`: the model's own vector. `head`: that vector through the contrastive head, the space the placement route compares in. `kmer6`: no model, the frequencies of the 4,096 six-letter words, which the trunk vector was measured against and ties.",
           "enum": [
            "trunk",
-           "head"
+           "head",
+           "kmer6"
           ],
           "type": "string"
          }
