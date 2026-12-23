@@ -20,7 +20,7 @@ from typing import Any
 BASE = (os.environ.get("SILENT_OPERON_API_BASE")
         or os.environ.get("BIOX_API_BASE")
         or "https://silentoperon.com")
-AGENT = "silentoperon-python/0.3.0"
+AGENT = "silentoperon-python/0.4.0"
 
 
 class SilentOperonError(RuntimeError):
@@ -194,6 +194,34 @@ class Client:
         if output_layers is not None:
             body["output_layers"] = list(output_layers)
         return self._post("/v1/sequence/forward", body)
+
+    def embed(self, sequence: str, space: str = "trunk") -> dict[str, Any]:
+        """The vector EH14 X makes of a sequence, under `embedding`.
+
+        It is the vector the placement route reads, made by the same code.
+        `space` is `trunk` for the model's own vector or `head` for that
+        vector through the contrastive head, which is the space the
+        placement route compares in. The first 512 bases are read.
+
+        The numbers are float32 written with nine significant digits:
+        `numpy.asarray(answer["embedding"], dtype="float32")` gives back
+        the vector the service computed. Vectors from two different
+        `weights` fingerprints are not comparable.
+        """
+        return self._post("/v1/sequence/embed",
+                          {"sequence": sequence, "space": space})
+
+    def embed_many(self, sequences: list[str],
+                   space: str = "trunk") -> dict[str, Any]:
+        """Vectors for up to 50 sequences in one call, in the order given.
+
+        The answers are under `sequences`, each with its `index`; one that
+        cannot be read carries an `error` in its own position. What
+        describes the vectors and not a sequence is stated once, under
+        `shared`. A vector takes about a second.
+        """
+        return self._post("/v1/sequence/embed",
+                          {"sequences": list(sequences), "space": space})
 
     def leakage(self, references: str, queries: str,
                 labels: dict[str, int] | None = None, k: int | None = None,

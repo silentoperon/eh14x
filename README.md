@@ -108,6 +108,14 @@ FASTA file; `wait` returns its answers.
 [`examples/05_place_a_run.py`](examples/05_place_a_run.py) does that for a file
 of any size.
 
+**Gives you the vector it reads.** `embed` returns the vector the placement
+route compares, as a list of 1,152 numbers of unit length for the model served
+today, and `embed_many` does 50 sequences in a call. There are two spaces:
+the model's own, and the one after the contrastive head, in which the
+placement route ranks its neighbours by cosine. The figures in this README
+belong to the routes that use the vector. What a nearest-neighbour search or
+a classifier of your own gets out of it is yours to measure.
+
 **Counts the queries a benchmark already holds among its references.** A
 benchmark that asks which reference a query is nearest to measures
 generalisation only when the query is not itself in the reference set.

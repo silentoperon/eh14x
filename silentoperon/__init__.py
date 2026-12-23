@@ -12,6 +12,7 @@ pathogen.
     c.score("ATGCTTGTCTCAAAGATTAAGCC")
     c.chimera(read)                   # 250 to 332 bases
     c.place(read)                     # known taxon or new one
+    c.embed(read)                     # the vector the placement reads
     c.place_job(fasta=open("run.fasta").read())   # a whole run, queued
     c.design("Trypanosoma")
     c.leakage(references, queries)    # does a benchmark hold its own answers
@@ -22,4 +23,4 @@ Request a key at https://silentoperon.com/key
 from .client import Client, SilentOperonError
 
 __all__ = ["Client", "SilentOperonError"]
-__version__ = "0.3.0"
+__version__ = "0.4.0"
