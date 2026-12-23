@@ -1,438 +1,255 @@
 {
- "components": {
-  "schemas": {
-   "Error": {
-    "properties": {
-     "error": {
-      "type": "string"
-     }
-    },
-    "required": [
-     "error"
-    ],
-    "type": "object"
-   }
-  },
-  "securitySchemes": {
-   "bearer": {
-    "scheme": "bearer",
-    "type": "http"
-   }
-  }
- },
- "info": {
-  "description": "Marker-gene DNA read base by base. Request a key at /key. The reference is at /docs.",
-  "title": "Silent Operon API",
-  "version": "1"
- },
  "openapi": "3.1.0",
+ "info": {
+  "title": "Silent Operon API",
+  "version": "1",
+  "description": "Marker-gene DNA read base by base. Request a key at /key. The reference is at /docs."
+ },
+ "servers": [
+  {
+   "url": "https://silentoperon.com"
+  }
+ ],
  "paths": {
   "/v1/": {
    "get": {
+    "summary": "this index",
     "responses": {
      "200": {
+      "description": "A JSON object.",
       "content": {
        "application/json": {
         "schema": {
          "type": "object"
         }
-       }
-      },
-      "description": "A JSON object."
-     }
-    },
-    "summary": "this index"
-   }
-  },
-  "/v1/design": {
-   "post": {
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "properties": {
-         "genus": {
-          "description": "One genus from the fixed list. Leave it out to get the list.",
-          "type": "string"
-         },
-         "rounds": {
-          "default": 6,
-          "maximum": 25,
-          "minimum": 1,
-          "type": "integer"
-         }
-        },
-        "type": "object"
        }
       }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      },
-      "description": "A JSON object."
-     },
-     "400": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      },
-      "description": "An error, always JSON."
-     },
-     "401": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      },
-      "description": "An error, always JSON."
-     },
-     "429": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      },
-      "description": "An error, always JSON."
      }
-    },
-    "security": [
-     {
-      "bearer": []
-     }
-    ],
-    "summary": "a detection probe, fixed genus list"
-   }
-  },
-  "/v1/health/ready": {
-   "get": {
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      },
-      "description": "A JSON object."
-     }
-    },
-    "summary": "whether the service answers"
-   }
-  },
-  "/v1/models": {
-   "get": {
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      },
-      "description": "A JSON object."
-     }
-    },
-    "summary": "what is loaded, which release, which weights"
+    }
    }
   },
   "/v1/openapi.json": {
    "get": {
+    "summary": "this API as an OpenAPI 3.1 document",
     "responses": {
      "200": {
+      "description": "A JSON object.",
       "content": {
        "application/json": {
         "schema": {
          "type": "object"
         }
        }
-      },
-      "description": "A JSON object."
+      }
      }
-    },
-    "summary": "this API as an OpenAPI 3.1 document"
+    }
    }
   },
-  "/v1/sequence/chimera": {
+  "/v1/models": {
+   "get": {
+    "summary": "what is loaded, which release, which weights",
+    "responses": {
+     "200": {
+      "description": "A JSON object.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/health/ready": {
+   "get": {
+    "summary": "whether the service answers",
+    "responses": {
+     "200": {
+      "description": "A JSON object.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/sequence/score": {
    "post": {
+    "summary": "per-base likelihood, conservation, nearest groups",
+    "responses": {
+     "200": {
+      "description": "A JSON object.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "An error, always JSON.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "An error, always JSON.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "An error, always JSON.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
     "requestBody": {
+     "required": true,
      "content": {
       "application/json": {
        "schema": {
+        "type": "object",
         "properties": {
          "sequence": {
-          "description": "One read of 250 to 332 or 350 to 500 bases.",
-          "type": "string"
+          "type": "string",
+          "description": "DNA: A, C, G, T. Characters the model has no code for are dropped."
          },
          "sequences": {
-          "description": "A list of reads; a single call.",
+          "type": "array",
           "items": {
            "type": "string"
           },
           "maxItems": 200,
-          "type": "array"
+          "description": "A list instead of one sequence. Counts as a single call; per-base output is left out unless per_base is true."
          },
-         "threshold": {
-          "default": 0.5,
-          "description": "At or above it the call is chimera.",
-          "exclusiveMaximum": 1,
-          "exclusiveMinimum": 0,
-          "type": "number"
+         "place": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include the nearest reference groups."
+         },
+         "per_base": {
+          "type": "boolean",
+          "description": "Include per-base probabilities, entropy and conservation. Default true for one sequence, false for a list."
+         },
+         "reading_frames": {
+          "type": "boolean",
+          "default": false,
+          "description": "Add open reading frames."
          }
-        },
-        "type": "object"
+        }
        }
       }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      },
-      "description": "A JSON object."
-     },
-     "400": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      },
-      "description": "An error, always JSON."
-     },
-     "401": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      },
-      "description": "An error, always JSON."
-     },
-     "429": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      },
-      "description": "An error, always JSON."
      }
-    },
-    "security": [
-     {
-      "bearer": []
-     }
-    ],
-    "summary": "real barcode read, or PCR artefact"
-   }
-  },
-  "/v1/sequence/forward": {
-   "post": {
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "properties": {
-         "output_layers": {
-          "default": [
-           "probs"
-          ],
-          "description": "Which per-base tensors to return, as a base64 NPZ.",
-          "items": {
-           "enum": [
-            "probs",
-            "entropy",
-            "conservation"
-           ],
-           "type": "string"
-          },
-          "type": "array"
-         },
-         "sequence": {
-          "description": "DNA: A, C, G, T. Characters the model has no code for are dropped.",
-          "type": "string"
-         }
-        },
-        "required": [
-         "sequence"
-        ],
-        "type": "object"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      },
-      "description": "A JSON object."
-     },
-     "400": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      },
-      "description": "An error, always JSON."
-     },
-     "401": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      },
-      "description": "An error, always JSON."
-     },
-     "429": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      },
-      "description": "An error, always JSON."
-     }
-    },
-    "security": [
-     {
-      "bearer": []
-     }
-    ],
-    "summary": "probabilities per base, base64 NPZ"
-   }
-  },
-  "/v1/sequence/generate": {
-   "post": {
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "properties": {
-         "num_tokens": {
-          "default": 200,
-          "description": "How many bases to write.",
-          "type": "integer"
-         },
-         "organism": {
-          "description": "Optional lineage to write for, instead of a prompt.",
-          "type": "string"
-         },
-         "sequence": {
-          "description": "Optional prompt to continue.",
-          "type": "string"
-         },
-         "temperature": {
-          "default": 0.9,
-          "type": "number"
-         },
-         "top_k": {
-          "default": 4,
-          "type": "integer"
-         },
-         "top_p": {
-          "default": 1.0,
-          "type": "number"
-         }
-        },
-        "type": "object"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      },
-      "description": "A JSON object."
-     },
-     "400": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      },
-      "description": "An error, always JSON."
-     },
-     "401": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      },
-      "description": "An error, always JSON."
-     },
-     "429": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      },
-      "description": "An error, always JSON."
-     }
-    },
-    "security": [
-     {
-      "bearer": []
-     }
-    ],
-    "summary": "continue a sequence, or write one for a lineage"
+    }
    }
   },
   "/v1/sequence/place": {
    "post": {
+    "summary": "place a sequence no database has a name for",
+    "responses": {
+     "200": {
+      "description": "A JSON object.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "An error, always JSON.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "An error, always JSON.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "An error, always JSON.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
     "requestBody": {
+     "required": true,
      "content": {
       "application/json": {
        "schema": {
+        "type": "object",
+        "properties": {
+         "sequence": {
+          "type": "string",
+          "description": "One sequence, at least 100 bases. The first 512 are read.",
+          "minLength": 100
+         },
+         "sequences": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+           "type": "string",
+           "description": "DNA: A, C, G, T. Characters the model has no code for are dropped.",
+           "minLength": 100
+          },
+          "description": "Up to 20 sequences in one call, each placed as it would be alone and answered in the order given. Takes about four seconds a sequence. Wins over `sequence` when both are sent."
+         },
+         "top": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 5,
+          "description": "How many nearest reference groups to return, each with its number, name and cosine."
+         }
+        },
         "anyOf": [
          {
           "required": [
@@ -444,78 +261,56 @@
            "sequences"
           ]
          }
-        ],
-        "properties": {
-         "sequence": {
-          "description": "One sequence, at least 100 bases. The first 512 are read.",
-          "minLength": 100,
-          "type": "string"
-         },
-         "sequences": {
-          "description": "Up to 20 sequences in one call, each placed as it would be alone and answered in the order given. Takes about four seconds a sequence. Wins over `sequence` when both are sent.",
-          "items": {
-           "description": "DNA: A, C, G, T. Characters the model has no code for are dropped.",
-           "minLength": 100,
-           "type": "string"
-          },
-          "maxItems": 20,
-          "minItems": 1,
-          "type": "array"
-         },
-         "top": {
-          "default": 5,
-          "description": "How many nearest reference groups to return, each with its number, name and cosine.",
-          "maximum": 20,
-          "minimum": 1,
-          "type": "integer"
-         }
-        },
-        "type": "object"
+        ]
        }
       }
-     },
-     "required": true
-    },
+     }
+    }
+   }
+  },
+  "/v1/sequence/place/jobs": {
+   "post": {
+    "summary": "queue a whole run for placement",
     "responses": {
      "200": {
+      "description": "A JSON object.",
       "content": {
        "application/json": {
         "schema": {
          "type": "object"
         }
        }
-      },
-      "description": "A JSON object."
+      }
      },
      "400": {
+      "description": "An error, always JSON.",
       "content": {
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Error"
         }
        }
-      },
-      "description": "An error, always JSON."
+      }
      },
      "401": {
+      "description": "An error, always JSON.",
       "content": {
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Error"
         }
        }
-      },
-      "description": "An error, always JSON."
+      }
      },
      "429": {
+      "description": "An error, always JSON.",
       "content": {
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Error"
         }
        }
-      },
-      "description": "An error, always JSON."
+      }
      }
     },
     "security": [
@@ -523,15 +318,36 @@
       "bearer": []
      }
     ],
-    "summary": "place a sequence no database has a name for"
-   }
-  },
-  "/v1/sequence/place/jobs": {
-   "post": {
     "requestBody": {
+     "required": true,
      "content": {
       "application/json": {
        "schema": {
+        "type": "object",
+        "properties": {
+         "sequences": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 500,
+          "items": {
+           "type": "string",
+           "description": "DNA: A, C, G, T. Characters the model has no code for are dropped.",
+           "minLength": 100
+          },
+          "description": "A whole run, up to 500 sequences. Placed 20 at a time by the list route, in the order given."
+         },
+         "fasta": {
+          "type": "string",
+          "description": "Instead of `sequences`: the text of a FASTA file, up to 500 records. The first word of each header comes back as `id`."
+         },
+         "top": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 5,
+          "description": "How many nearest reference groups to return for each sequence."
+         }
+        },
         "anyOf": [
          {
           "required": [
@@ -543,77 +359,66 @@
            "fasta"
           ]
          }
-        ],
-        "properties": {
-         "fasta": {
-          "description": "Instead of `sequences`: the text of a FASTA file, up to 500 records. The first word of each header comes back as `id`.",
-          "type": "string"
-         },
-         "sequences": {
-          "description": "A whole run, up to 500 sequences. Placed 20 at a time by the list route, in the order given.",
-          "items": {
-           "description": "DNA: A, C, G, T. Characters the model has no code for are dropped.",
-           "minLength": 100,
-           "type": "string"
-          },
-          "maxItems": 500,
-          "minItems": 1,
-          "type": "array"
-         },
-         "top": {
-          "default": 5,
-          "description": "How many nearest reference groups to return for each sequence.",
-          "maximum": 20,
-          "minimum": 1,
-          "type": "integer"
-         }
-        },
-        "type": "object"
+        ]
        }
       }
-     },
-     "required": true
-    },
+     }
+    }
+   }
+  },
+  "/v1/sequence/place/jobs/{id}": {
+   "get": {
+    "summary": "the state of a placement job, and its answers when done",
     "responses": {
      "200": {
+      "description": "A JSON object.",
       "content": {
        "application/json": {
         "schema": {
          "type": "object"
         }
        }
-      },
-      "description": "A JSON object."
+      }
      },
      "400": {
+      "description": "An error, always JSON.",
       "content": {
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Error"
         }
        }
-      },
-      "description": "An error, always JSON."
+      }
      },
      "401": {
+      "description": "An error, always JSON.",
       "content": {
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Error"
         }
        }
-      },
-      "description": "An error, always JSON."
+      }
      },
      "429": {
+      "description": "An error, always JSON.",
       "content": {
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Error"
         }
        }
-      },
-      "description": "An error, always JSON."
+      }
+     },
+     "404": {
+      "description": "An error, always JSON.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
      }
     },
     "security": [
@@ -621,71 +426,61 @@
       "bearer": []
      }
     ],
-    "summary": "queue a whole run for placement"
-   }
-  },
-  "/v1/sequence/place/jobs/{id}": {
-   "get": {
     "parameters": [
      {
-      "in": "path",
       "name": "id",
+      "in": "path",
       "required": true,
       "schema": {
        "type": "string"
       }
      }
-    ],
+    ]
+   }
+  },
+  "/v1/sequence/chimera": {
+   "post": {
+    "summary": "real barcode read, or PCR artefact",
     "responses": {
      "200": {
+      "description": "A JSON object.",
       "content": {
        "application/json": {
         "schema": {
          "type": "object"
         }
        }
-      },
-      "description": "A JSON object."
+      }
      },
      "400": {
+      "description": "An error, always JSON.",
       "content": {
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Error"
         }
        }
-      },
-      "description": "An error, always JSON."
+      }
      },
      "401": {
+      "description": "An error, always JSON.",
       "content": {
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Error"
         }
        }
-      },
-      "description": "An error, always JSON."
-     },
-     "404": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      },
-      "description": "An error, always JSON."
+      }
      },
      "429": {
+      "description": "An error, always JSON.",
       "content": {
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Error"
         }
        }
-      },
-      "description": "An error, always JSON."
+      }
      }
     },
     "security": [
@@ -693,89 +488,82 @@
       "bearer": []
      }
     ],
-    "summary": "the state of a placement job, and its answers when done"
-   }
-  },
-  "/v1/sequence/score": {
-   "post": {
     "requestBody": {
+     "required": true,
      "content": {
       "application/json": {
        "schema": {
+        "type": "object",
         "properties": {
-         "per_base": {
-          "description": "Include per-base probabilities, entropy and conservation. Default true for one sequence, false for a list.",
-          "type": "boolean"
-         },
-         "place": {
-          "default": true,
-          "description": "Include the nearest reference groups.",
-          "type": "boolean"
-         },
-         "reading_frames": {
-          "default": false,
-          "description": "Add open reading frames.",
-          "type": "boolean"
-         },
          "sequence": {
-          "description": "DNA: A, C, G, T. Characters the model has no code for are dropped.",
-          "type": "string"
+          "type": "string",
+          "description": "One read of 250 to 332 or 350 to 500 bases."
          },
          "sequences": {
-          "description": "A list instead of one sequence. Counts as a single call; per-base output is left out unless per_base is true.",
+          "type": "array",
           "items": {
            "type": "string"
           },
           "maxItems": 200,
-          "type": "array"
+          "description": "A list of reads; a single call."
+         },
+         "threshold": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1,
+          "default": 0.5,
+          "description": "At or above it the call is chimera."
          }
-        },
-        "type": "object"
+        }
        }
       }
-     },
-     "required": true
-    },
+     }
+    }
+   }
+  },
+  "/v1/sequence/generate": {
+   "post": {
+    "summary": "continue a sequence, or write one for a lineage",
     "responses": {
      "200": {
+      "description": "A JSON object.",
       "content": {
        "application/json": {
         "schema": {
          "type": "object"
         }
        }
-      },
-      "description": "A JSON object."
+      }
      },
      "400": {
+      "description": "An error, always JSON.",
       "content": {
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Error"
         }
        }
-      },
-      "description": "An error, always JSON."
+      }
      },
      "401": {
+      "description": "An error, always JSON.",
       "content": {
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Error"
         }
        }
-      },
-      "description": "An error, always JSON."
+      }
      },
      "429": {
+      "description": "An error, always JSON.",
       "content": {
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Error"
         }
        }
-      },
-      "description": "An error, always JSON."
+      }
      }
     },
     "security": [
@@ -783,13 +571,325 @@
       "bearer": []
      }
     ],
-    "summary": "per-base likelihood, conservation, nearest groups"
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "sequence": {
+          "type": "string",
+          "description": "Optional prompt to continue."
+         },
+         "organism": {
+          "type": "string",
+          "description": "Optional lineage to write for, instead of a prompt."
+         },
+         "num_tokens": {
+          "type": "integer",
+          "default": 200,
+          "description": "How many bases to write."
+         },
+         "temperature": {
+          "type": "number",
+          "default": 0.9
+         },
+         "top_k": {
+          "type": "integer",
+          "default": 4
+         },
+         "top_p": {
+          "type": "number",
+          "default": 1.0
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/sequence/forward": {
+   "post": {
+    "summary": "probabilities per base, base64 NPZ",
+    "responses": {
+     "200": {
+      "description": "A JSON object.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "An error, always JSON.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "An error, always JSON.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "An error, always JSON.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "sequence": {
+          "type": "string",
+          "description": "DNA: A, C, G, T. Characters the model has no code for are dropped."
+         },
+         "output_layers": {
+          "type": "array",
+          "default": [
+           "probs"
+          ],
+          "items": {
+           "type": "string",
+           "enum": [
+            "probs",
+            "entropy",
+            "conservation"
+           ]
+          },
+          "description": "Which per-base tensors to return, as a base64 NPZ."
+         }
+        },
+        "required": [
+         "sequence"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/design": {
+   "post": {
+    "summary": "a detection probe, fixed genus list",
+    "responses": {
+     "200": {
+      "description": "A JSON object.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "An error, always JSON.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "An error, always JSON.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "An error, always JSON.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "genus": {
+          "type": "string",
+          "description": "One genus from the fixed list. Leave it out to get the list."
+         },
+         "rounds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 25,
+          "default": 6
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/benchmark/leakage": {
+   "post": {
+    "summary": "count the queries of a benchmark that already sit in its reference set",
+    "responses": {
+     "200": {
+      "description": "A JSON object.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "An error, always JSON.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "An error, always JSON.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "An error, always JSON.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "references": {
+          "type": "string",
+          "description": "The reference set: the text of a FASTA file, up to 5,000 records of at most 10,000 bases."
+         },
+         "queries": {
+          "type": "string",
+          "description": "The queries: the text of a FASTA file, within the same bounds. The first word of each header is the id."
+         },
+         "labels": {
+          "type": "object",
+          "additionalProperties": {
+           "enum": [
+            0,
+            1
+           ]
+          },
+          "description": "Optional: query id to 1 for known or 0 for novel. With it every class is counted per side."
+         },
+         "k": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32,
+          "default": 32,
+          "description": "k-mer length for the `near` class."
+         },
+         "near": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "default": 0.9,
+          "description": "Share of a query's canonical k-mers found in one reference that counts as `near`."
+         }
+        },
+        "required": [
+         "references",
+         "queries"
+        ]
+       }
+      }
+     }
+    }
    }
   }
  },
- "servers": [
-  {
-   "url": "https://silentoperon.com"
+ "components": {
+  "securitySchemes": {
+   "bearer": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  },
+  "schemas": {
+   "Error": {
+    "type": "object",
+    "required": [
+     "error"
+    ],
+    "properties": {
+     "error": {
+      "type": "string"
+     }
+    }
+   }
   }
- ]
+ }
 }

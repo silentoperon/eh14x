@@ -108,6 +108,18 @@ FASTA file; `wait` returns its answers.
 [`examples/05_place_a_run.py`](examples/05_place_a_run.py) does that for a file
 of any size.
 
+**Counts the queries a benchmark already holds among its references.** A
+benchmark that asks which reference a query is nearest to measures
+generalisation only when the query is not itself in the reference set.
+`leakage` takes the two FASTA files as text and counts each query as an exact
+copy, a reverse complement, a trimmed copy, a near copy or clean; a comparison
+of strings finds the first and none of the next three. No model is involved:
+the service runs the file published at
+[barcode-leakage-audit](https://github.com/silentoperon/barcode-leakage-audit)
+and names its version and SHA-256 in the answer.
+[`examples/06_does_a_benchmark_leak.py`](examples/06_does_a_benchmark_leak.py)
+prints the flagged queries as a table.
+
 **Writes probes that do not exist yet.** A search can only return sequences that
 are already in the data. The model writes one instead: it puts the difference
 where the background varies and the target does not, which is a position no

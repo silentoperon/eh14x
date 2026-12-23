@@ -83,6 +83,10 @@ CALLS = {
         lambda c: c.forward(SEQ, output_layers=["probs"])],
     ("POST", "/v1/design"): [
         lambda c: c.design("Trypanosoma"), lambda c: c.targets()],
+    ("POST", "/v1/benchmark/leakage"): [
+        lambda c: c.leakage(">r\n" + SEQ, ">q\n" + SEQ),
+        lambda c: c.leakage(">r\n" + SEQ, ">q\n" + SEQ, labels={"q": 1},
+                            k=16, near=0.95)],
 }
 
 

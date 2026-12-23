@@ -20,7 +20,7 @@ from typing import Any
 BASE = (os.environ.get("SILENT_OPERON_API_BASE")
         or os.environ.get("BIOX_API_BASE")
         or "https://silentoperon.com")
-AGENT = "silentoperon-python/0.2.0"
+AGENT = "silentoperon-python/0.3.0"
 
 
 class SilentOperonError(RuntimeError):
@@ -194,6 +194,38 @@ class Client:
         if output_layers is not None:
             body["output_layers"] = list(output_layers)
         return self._post("/v1/sequence/forward", body)
+
+    def leakage(self, references: str, queries: str,
+                labels: dict[str, int] | None = None, k: int | None = None,
+                near: float | None = None) -> dict[str, Any]:
+        """Count the queries of a benchmark that already sit in its references.
+
+        `references` and `queries` are the text of two FASTA files. Each
+        query comes back in one of five classes: `exact`,
+        `reverse_complement`, `contained`, `near` or `clean`. A comparison
+        of strings finds the first and none of the next three.
+
+        `labels` maps a query id to 1 for known or 0 for novel; with it
+        every class is counted per side, because a leaked known query
+        raises an AUC and a leaked novel one lowers it. `k` is the k-mer
+        length (1 to 32) and `near` the share of a query's k-mers found in
+        one reference that counts as near; the service uses 32 and 0.90
+        when they are left out.
+
+        No model is involved. The service runs leakage_audit.py from
+        github.com/silentoperon/barcode-leakage-audit and says which
+        version and SHA-256 under `code`. One call takes up to 5,000
+        records a side inside a 2 MB body; for more, run that file.
+        """
+        body: dict[str, Any] = {"references": references, "queries": queries}
+        if labels is not None:
+            body["labels"] = {str(name): int(side)
+                              for name, side in labels.items()}
+        if k is not None:
+            body["k"] = int(k)
+        if near is not None:
+            body["near"] = float(near)
+        return self._post("/v1/benchmark/leakage", body)
 
     def generate(self, sequence: str = "", num_tokens: int = 200,
                  temperature: float = 0.9, top_k: int = 4,
